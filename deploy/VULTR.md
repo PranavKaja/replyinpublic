@@ -74,6 +74,24 @@ Sign in at `https://replyinpublic.us/login`. Give judges or a brand their own `D
 | EnsembleData TikTok | 7:00 AM and 7:00 PM Eastern |
 | Gemini labels | every 2 hours |
 
+## Database (since 2026-12-13)
+
+The database moved off Tiger Cloud when the free trial ended. It now runs on this server: PostgreSQL 18 with TimescaleDB 2.32.2, the TimescaleDB toolkit and pgvector 0.8.7, from the official PGDG and Timescale apt repos.
+
+- It only listens on localhost. Port 5432 is not open to the internet.
+- Settings for a 1 GB box are in `/etc/postgresql/18/main/conf.d/replyinpublic.conf`.
+- The app signs in as `rip`. The password is in `/root/.rip-db-password` and in `DATABASE_URL` in `/etc/replyinpublic.env`. The old Tiger line is kept there as a comment.
+- The final Tiger dump and the restore log are in `/root/rip-backups/`.
+- A CSV copy of every table, taken from Tiger on 2026-12-12, is in the private repo `PranavKaja/replyinpublic-db-backup`.
+
+From the laptop, scripts that connect straight to the database (`app/grok_push.py` and the others that import `app.db`) need a tunnel first:
+
+```bash
+ssh -N -L 15432:localhost:5432 root@replyinpublic.us
+```
+
+The laptop `.env` points `DATABASE_URL` at `localhost:15432`. Posting to `https://replyinpublic.us/api/ingest` works without a tunnel.
+
 ## 5. Sunday backup (before judging)
 
 Vultr: snapshot the VM. Laptop:
